@@ -1,2 +1,23 @@
-# habit-tracker
-Minimalist habit and task tracking app with streaks
+# Habit Tracker
+
+A minimalist habit and task tracker with a daily completion streak, a monthly history, and cloud sync through Supabase.
+
+## Run locally
+
+This is a static web app. Serve the repository root with any local web server, then open its URL in a browser. For example:
+
+```sh
+python3 -m http.server 8000
+```
+
+## Enable sign-in and cloud sync
+
+1. Create a Supabase project.
+2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
+3. Copy the project URL and **anon/publishable key** from Project Settings → API into `config.js`.
+4. Add your local app URL to Authentication → URL Configuration → Redirect URLs.
+5. Open the app and request a sign-in link by email.
+
+The browser key is public by design; row-level security in the schema restricts each account to its own data. Never put a Supabase service-role key in this app.
+
+Without Supabase configuration, the app displays setup instructions rather than saving data locally. Google Calendar integration is not included in this first version.
