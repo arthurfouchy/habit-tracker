@@ -24,6 +24,7 @@ create table if not exists public.tasks (
   user_id uuid not null references auth.users (id) on delete cascade,
   title text not null check (char_length(title) between 1 and 120),
   due_on date not null default current_date,
+  due_time time,
   completed_at timestamptz,
   created_at timestamptz not null default now()
 );

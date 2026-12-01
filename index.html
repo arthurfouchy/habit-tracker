@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a0a0b">
     <meta name="description" content="Acompanhe seus hábitos, tarefas e streaks diários.">
-    <title>Brasa — seu ritmo, um dia de cada vez</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23fa8352'/%3E%3Ctext x='10' y='29' font-family='sans-serif' font-size='27' font-weight='700' fill='%2317110e'%3Eb.%3C/text%3E%3C/svg%3E">
+    <title>Streak — acompanhamento de hábitos</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23fa8352'/%3E%3Ctext x='12' y='29' font-family='sans-serif' font-size='27' font-weight='700' fill='%2317110e'%3Es.%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <div id="auth-screen" class="auth-screen">
-      <a class="wordmark" href="#" aria-label="Brasa, início"><span class="brand-mark">b.</span> brasa</a>
+      <a class="wordmark" href="#" aria-label="Streak, início"><span class="brand-mark">s.</span> streak</a>
       <main class="auth-card">
         <div class="auth-icon" aria-hidden="true">✦</div>
-        <p class="eyebrow">UM DIA DE CADA VEZ</p>
-        <h1>Seu ritmo.<br><span>Sua constância.</span></h1>
+        <p class="eyebrow">ACOMPANHAMENTO DE HÁBITOS</p>
+        <h1>Seus hábitos.<br><span>Seu histórico.</span></h1>
         <p class="muted auth-copy">Entre para manter seus hábitos e seu progresso sincronizados em todos os dispositivos.</p>
         <form id="login-form" class="login-form" hidden>
           <label for="email">Seu e-mail</label>
@@ -33,10 +33,10 @@
 
     <div id="app" class="app-shell" hidden>
       <header class="topbar">
-        <a class="wordmark" href="#" aria-label="Brasa, início"><span class="brand-mark">b.</span> brasa</a>
+        <a class="wordmark" href="#" aria-label="Streak, início"><span class="brand-mark">s.</span> streak</a>
         <div class="topbar-right">
           <span id="today-label" class="today-label"></span>
-          <button id="open-drawer" class="icon-button" aria-label="Abrir checklist" title="Abrir checklist">
+          <button id="open-drawer" class="icon-button" aria-label="Abrir histórico" title="Abrir histórico">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
           </button>
           <button id="sign-out" class="text-button" type="button">Sair</button>
@@ -44,7 +44,7 @@
       </header>
 
       <main class="home">
-        <p class="eyebrow" id="greeting">SEU PROGRESSO, NO SEU TEMPO</p>
+        <p class="eyebrow">STREAK ATUAL</p>
         <div id="flame-wrap" class="flame-wrap level-0" aria-hidden="true">
           <svg class="flame" viewBox="0 0 120 144">
             <defs>
@@ -59,48 +59,34 @@
               </linearGradient>
             </defs>
             <path class="outer-flame" d="M61 5c8 27-4 32 12 48 4-13 13-21 17-28 17 20 25 41 22 63-4 32-27 51-53 51-30 0-51-20-51-49 0-23 13-42 33-61-2 19 3 26 10 32C59 46 69 29 61 5Z" fill="url(#flame-gradient)"/>
-            <path d="M61 78c10 11 17 18 17 31 0 12-8 20-19 20s-19-8-19-20c0-10 6-18 12-26 1 7 4 10 7 12 4-5 5-11 2-17Z" fill="url(#core-gradient)"/>
+            <path class="flame-core" d="M61 78c10 11 17 18 17 31 0 12-8 20-19 20s-19-8-19-20c0-10 6-18 12-26 1 7 4 10 7 12 4-5 5-11 2-17Z" fill="url(#core-gradient)"/>
           </svg>
         </div>
         <div class="streak-number"><span id="streak-count">0</span><span class="streak-unit">dias</span></div>
-        <h1 id="streak-caption">Toda jornada começa com um dia.</h1>
-        <p id="streak-subtitle" class="muted">Cuide do que importa hoje. Amanhã vem depois.</p>
-
         <section class="today-progress" aria-label="Progresso de hoje">
           <div class="progress-label"><span>Hábitos de hoje</span><span id="progress-count">0 de 0</span></div>
           <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
-          <p id="progress-note" class="progress-note">Adicione seu primeiro hábito para começar.</p>
+          <p id="progress-note" class="progress-note">0 hábitos concluídos.</p>
         </section>
-        <button id="checklist-cta" class="button button-primary home-cta" type="button">Ver checklist <span aria-hidden="true">→</span></button>
-
-        <div class="home-footer">
-          <div class="footer-divider"></div>
-          <span>CONSTÂNCIA, NÃO PERFEIÇÃO</span>
-          <div class="footer-divider"></div>
-        </div>
+        <section class="home-list-section">
+          <div class="list-heading"><h2>Hábitos</h2><button id="add-habit" class="add-button" type="button">+ Novo hábito</button></div>
+          <p id="empty-habits" class="empty-note" hidden>Nenhum hábito programado para hoje.</p>
+          <div id="habit-list" class="item-list"></div>
+          <div class="list-heading task-heading"><h2>Tarefas</h2><button id="add-task" class="add-button" type="button">+ Nova tarefa</button></div>
+          <p id="empty-tasks" class="empty-note" hidden>Nenhuma tarefa para hoje.</p>
+          <div id="task-list" class="item-list"></div>
+        </section>
       </main>
       <p id="app-message" class="app-message" role="status" aria-live="polite" hidden></p>
     </div>
 
     <div id="drawer-overlay" class="drawer-overlay" hidden></div>
-    <aside id="drawer" class="drawer" aria-label="Checklist e histórico" aria-hidden="true">
+    <aside id="drawer" class="drawer" aria-label="Histórico" aria-hidden="true">
       <div class="drawer-header">
-        <div><p class="eyebrow">SEU DIA</p><h2>Checklist</h2></div>
-        <button id="close-drawer" class="icon-button close-button" aria-label="Fechar checklist">×</button>
+        <div><p class="eyebrow">HÁBITOS</p><h2>Histórico</h2></div>
+        <button id="close-drawer" class="icon-button close-button" aria-label="Fechar histórico">×</button>
       </div>
-      <div class="drawer-tabs" role="tablist">
-        <button class="drawer-tab active" id="today-tab" role="tab" aria-selected="true">Hoje</button>
-        <button class="drawer-tab" id="history-tab" role="tab" aria-selected="false">Histórico</button>
-      </div>
-      <section id="today-panel" class="drawer-panel" role="tabpanel">
-        <div class="list-heading"><h3>Hábitos</h3><button id="add-habit" class="add-button" type="button">+ Novo</button></div>
-        <p id="empty-habits" class="empty-note" hidden>Nenhum hábito para hoje. Crie um hábito ou aproveite seu dia de pausa.</p>
-        <div id="habit-list" class="item-list"></div>
-        <div class="list-heading task-heading"><h3>Tarefas</h3><button id="add-task" class="add-button" type="button">+ Nova</button></div>
-        <p id="empty-tasks" class="empty-note" hidden>Nenhuma tarefa para hoje.</p>
-        <div id="task-list" class="item-list"></div>
-      </section>
-      <section id="history-panel" class="drawer-panel" role="tabpanel" hidden>
+      <section id="history-panel" class="drawer-panel">
         <div class="calendar-heading">
           <button id="previous-month" class="calendar-nav" aria-label="Mês anterior">‹</button>
           <h3 id="calendar-month"></h3>
@@ -111,7 +97,7 @@
         </div>
         <div id="calendar-days" class="calendar-grid"></div>
         <div class="calendar-legend"><span><i class="legend-dot complete"></i>Completo</span><span><i class="legend-dot partial"></i>Parcial</span></div>
-        <p class="history-note">Tarefas pontuais não alteram sua streak. Dias sem hábitos programados são dias de pausa.</p>
+        <p class="history-note">Tarefas não alteram a streak. Dias sem hábitos programados são dias de pausa.</p>
       </section>
       <div class="drawer-bottom"><span id="drawer-date"></span><span class="privacy-dot"></span> Sincronizado com sua conta</div>
     </aside>
@@ -138,11 +124,13 @@
             </div>
           </fieldset>
           <label for="reminder-time">Horário <span class="optional">(opcional)</span></label>
-          <input id="reminder-time" name="reminder_time" type="time">
+          <select id="reminder-time" name="reminder_time"><option value="">Sem horário</option></select>
         </div>
         <div id="task-fields" hidden>
           <label for="task-date">Data</label>
           <input id="task-date" name="due_on" type="date">
+          <label for="task-time">Horário <span class="optional">(opcional)</span></label>
+          <select id="task-time" name="due_time"><option value="">Sem horário</option></select>
         </div>
         <p id="form-error" class="form-error" role="alert"></p>
         <div class="dialog-actions">

@@ -1,6 +1,6 @@
-# Habit Tracker
+# Streak
 
-A minimalist habit and task tracker with a daily completion streak, a monthly history, and cloud sync through Supabase.
+A minimalist habit and task tracker with a daily completion streak, monthly history, and cloud sync through Supabase.
 
 ## Run locally
 
@@ -17,6 +17,8 @@ python3 -m http.server 8000
 3. Copy the project URL and **anon/publishable key** from Project Settings → API into `config.js`.
 4. Add your local app URL to Authentication → URL Configuration → Redirect URLs.
 5. Open the app and request a sign-in link by email.
+
+If upgrading an existing project to task times, run [`supabase/add-task-time.sql`](supabase/add-task-time.sql) in the SQL Editor before using the updated app.
 
 The browser key is public by design; row-level security in the schema restricts each account to its own data. Never put a Supabase service-role key in this app.
 

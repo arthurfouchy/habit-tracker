@@ -80,6 +80,19 @@ function formatTime(time) {
   return time ? time.slice(0, 5) : "Sem horário";
 }
 
+function populateTimeDropdown(select) {
+  const options = document.createDocumentFragment();
+  for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
+    const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+    const minute = String(minutes % 60).padStart(2, "0");
+    const option = document.createElement("option");
+    option.value = `${hour}:${minute}`;
+    option.textContent = option.value;
+    options.append(option);
+  }
+  select.append(options);
+}
+
 function showApp() {
   authScreen.hidden = true;
   app.hidden = false;
@@ -119,18 +132,12 @@ function render() {
   const completed = due.filter((habit) => state.completions.has(completionKey(habit.id, today))).length;
   const ratio = due.length ? completed / due.length : 0;
   $("#streak-count").textContent = String(currentStreak);
-  $("#streak-caption").textContent = currentStreak
-    ? (currentStreak === 1 ? "Um dia de cada vez. Você conseguiu." : "Sua constância está criando raízes.")
-    : "Toda jornada começa com um dia.";
-  $("#streak-subtitle").textContent = currentStreak
-    ? "Continue no seu ritmo. O próximo passo é hoje."
-    : "Cuide do que importa hoje. Amanhã vem depois.";
   $("#flame-wrap").className = `flame-wrap level-${currentStreak >= 30 ? 3 : currentStreak >= 7 ? 2 : currentStreak >= 2 ? 1 : 0}`;
   $("#progress-count").textContent = `${completed} de ${due.length}`;
   $("#progress-bar").style.width = `${ratio * 100}%`;
   $("#progress-note").textContent = due.length
-    ? (completed === due.length ? "Tudo cumprido. Sua chama está acesa." : "Cada pequeno passo conta.")
-    : "Hoje é um dia de pausa. Aproveite para recarregar.";
+    ? `${completed} ${completed === 1 ? "hábito concluído" : "hábitos concluídos"}.`
+    : "Nenhum hábito programado para hoje.";
   $("#empty-habits").hidden = due.length > 0;
   $("#habit-list").innerHTML = due.map((habit) => {
     const isComplete = state.completions.has(completionKey(habit.id, today));
@@ -143,7 +150,7 @@ function render() {
   $("#empty-tasks").hidden = state.tasks.length > 0;
   $("#task-list").innerHTML = state.tasks.map((task) => `<article class="habit-row${task.completed_at ? " done" : ""}">
     <button class="check-button${task.completed_at ? " checked" : ""}" data-complete-task="${task.id}" aria-label="${task.completed_at ? "Desmarcar" : "Marcar"} ${safeText(task.title)}" aria-pressed="${Boolean(task.completed_at)}"></button>
-    <div class="habit-info"><p class="habit-name">${safeText(task.title)}</p><p class="habit-meta">Tarefa de hoje</p></div>
+    <div class="habit-info"><p class="habit-name">${safeText(task.title)}</p><p class="habit-meta">${task.due_time ? formatTime(task.due_time) : "Hoje · sem horário"}</p></div>
     <button class="row-edit" data-edit-task="${task.id}" aria-label="Editar ${safeText(task.title)}">···</button>
   </article>`).join("");
   renderCalendar();
@@ -172,18 +179,7 @@ function renderCalendar() {
   $("#calendar-days").innerHTML = cells.join("");
 }
 
-function setDrawerTab(tab) {
-  const showHistory = tab === "history";
-  $("#today-tab").classList.toggle("active", !showHistory);
-  $("#today-tab").setAttribute("aria-selected", String(!showHistory));
-  $("#history-tab").classList.toggle("active", showHistory);
-  $("#history-tab").setAttribute("aria-selected", String(showHistory));
-  $("#today-panel").hidden = showHistory;
-  $("#history-panel").hidden = !showHistory;
-}
-
-function openDrawer(tab = "today") {
-  setDrawerTab(tab);
+function openDrawer() {
   drawer.classList.add("open");
   drawer.setAttribute("aria-hidden", "false");
   overlay.hidden = false;
@@ -209,6 +205,7 @@ function openEditor(type, item = null) {
   $("#form-error").textContent = "";
   $("#reminder-time").value = isHabit && item?.reminder_time ? item.reminder_time.slice(0, 5) : "";
   $("#task-date").value = !isHabit && item ? item.due_on : today;
+  $("#task-time").value = !isHabit && item?.due_time ? item.due_time.slice(0, 5) : "";
   document.querySelectorAll('input[name="day"]').forEach((input) => {
     input.checked = isHabit ? (item ? item.scheduled_days.includes(Number(input.value)) : true) : false;
   });
@@ -228,7 +225,12 @@ async function saveItem(event) {
       scheduled_days: [...document.querySelectorAll('input[name="day"]:checked')].map((input) => Number(input.value)),
       reminder_time: $("#reminder-time").value || null,
     }
-    : { user_id: state.user.id, title: name, due_on: $("#task-date").value };
+    : {
+      user_id: state.user.id,
+      title: name,
+      due_on: $("#task-date").value,
+      due_time: $("#task-time").value || null,
+    };
   if (!name || (isHabit && payload.scheduled_days.length === 0)) {
     $("#form-error").textContent = !name ? "Escreva um nome para continuar." : "Escolha ao menos um dia da semana.";
     return;
@@ -296,11 +298,8 @@ function bindEvents() {
     if (error) setAppMessage(`Não foi possível sair: ${error.message}`);
   });
   $("#open-drawer").addEventListener("click", () => openDrawer());
-  $("#checklist-cta").addEventListener("click", () => openDrawer());
   $("#close-drawer").addEventListener("click", closeDrawer);
   overlay.addEventListener("click", closeDrawer);
-  $("#today-tab").addEventListener("click", () => setDrawerTab("today"));
-  $("#history-tab").addEventListener("click", () => setDrawerTab("history"));
   $("#add-habit").addEventListener("click", () => openEditor("habit"));
   $("#add-task").addEventListener("click", () => openEditor("task"));
   $("#dialog-close").addEventListener("click", () => dialog.close());
@@ -331,6 +330,8 @@ function bindEvents() {
   });
 }
 
+populateTimeDropdown($("#reminder-time"));
+populateTimeDropdown($("#task-time"));
 bindEvents();
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
