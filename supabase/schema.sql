@@ -52,3 +52,8 @@ create policy "Users manage their own tasks"
   on public.tasks for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete
+  on public.habits, public.habit_completions, public.tasks
+  to authenticated;

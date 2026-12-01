@@ -13,7 +13,7 @@ python3 -m http.server 8000
 ## Enable sign-in and cloud sync
 
 1. Create a Supabase project.
-2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
+2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql). If the tables already exist, run [`supabase/permissions.sql`](supabase/permissions.sql) to apply the required authenticated-role grants without recreating the tables or policies.
 3. Copy the project URL and **anon/publishable key** from Project Settings → API into `config.js`.
 4. Add your local app URL to Authentication → URL Configuration → Redirect URLs.
 5. Open the app and request a sign-in link by email.
