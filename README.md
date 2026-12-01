@@ -23,3 +23,9 @@ If upgrading an existing project to task times, run [`supabase/add-task-time.sql
 The browser key is public by design; row-level security in the schema restricts each account to its own data. Never put a Supabase service-role key in this app.
 
 Without Supabase configuration, the app displays setup instructions rather than saving data locally. Google Calendar integration is not included in this first version.
+
+## Publish on GitHub Pages
+
+The workflow in `.github/workflows/deploy-pages.yml` deploys the static app from the `main` branch. Enable Pages in **Settings → Pages** by selecting **GitHub Actions** as the build and deployment source, then run **Deploy to GitHub Pages** once from the **Actions** tab. Later pushes to `main` deploy automatically. The repository must be public on GitHub Free; private-repository Pages requires an eligible paid plan.
+
+After deployment, add `https://arthurfouchy.github.io/habit-tracker/` to the Supabase Authentication redirect URL allowlist and use it as the Site URL if this is the primary app address.
